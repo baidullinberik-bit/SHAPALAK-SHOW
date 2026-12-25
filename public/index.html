@@ -1,306 +1,488 @@
 
-<!DOCTYPE html>
-<html lang="kk">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ШАПАЛАҚ ШОУ</title>
-<link rel="stylesheet" href="style.css">
-</head>
-
-<body class="tv">
-
-<div class="stadium-lights"></div>
-
-<header class="hero">
-  <div class="eyebrow">★ ЕКІ КОМАНДА АРАСЫНДАҒЫ ЖАРЫС ★</div>
-  <h1>👏 ШАПАЛАҚ ШОУ</h1>
-  <p>ҮЗДІК КОМАНДАНЫ АНЫҚТАЙЫҚ!</p>
-
-  <div class="timer-box">
-    <span>⏱</span>
-    <div id="timer">02:00</div>
-  </div>
-</header>
-
-<main class="arena">
-
-  <section class="team red">
-    <div class="team-heading">
-      <span class="team-dot"></span>
-      <h2>ҚЫЗЫЛ КОМАНДА</h2>
-    </div>
-
-    <div class="join-label">ҚОСЫЛУ ҮШІН СКАНЕРЛЕҢІЗ</div>
-    <img id="qrRed" class="qr" alt="Қызыл команда QR">
-
-    <div class="score" id="redScore">0</div>
-    <div class="score-label">👏 ШАПАЛАҚ</div>
-    <div class="players" id="redPlayers">Қатысушылар: 0</div>
-  </section>
-
-  <section class="center">
-    <div class="live-indicator">
-      <span></span> LIVE SHOW
-    </div>
-
-    <div class="versus">VS</div>
-
-    <div id="gameMessage">ЖАРЫСҚА ДАЙЫНСЫЗ БА?</div>
-
-    <button id="start">🏆 ОЙЫНДЫ БАСТАУ</button>
-
-    <div class="battle-text">🔥 ЖЕҢІС ҮШІН КҮРЕС!</div>
-  </section>
-
-  <section class="team blue">
-    <div class="team-heading">
-      <span class="team-dot"></span>
-      <h2>КӨК КОМАНДА</h2>
-    </div>
-
-    <div class="join-label">ҚОСЫЛУ ҮШІН СКАНЕРЛЕҢІЗ</div>
-    <img id="qrBlue" class="qr" alt="Көк команда QR">
-
-    <div class="score" id="blueScore">0</div>
-    <div class="score-label">👏 ШАПАЛАҚ</div>
-    <div class="players" id="bluePlayers">Қатысушылар: 0</div>
-  </section>
-
-</main>
-
-<section class="progress-area">
-  <div class="progress-track">
-    <div class="progress-red" id="redProgress"></div>
-    <div class="progress-blue" id="blueProgress"></div>
-  </div>
-
-  <div class="progress-labels">
-    <span id="redPercent">50%</span>
-    <span id="bluePercent">50%</span>
-  </div>
-</section>
-
-<!-- ЖЕҢІМПАЗ ЭКРАНЫ -->
-<section class="results" id="results" hidden>
-
-  <div class="winner-header">
-    <div class="result-crown">🏆</div>
-    <h2>ОЙЫН АЯҚТАЛДЫ!</h2>
-    <div class="winner-banner" id="winner">
-      ЖЕҢІМПАЗ АНЫҚТАЛДЫ!
-    </div>
-  </div>
-
-  <div class="winner-teams">
-
-    <div class="winner-team red-result">
-      <h3>🔴 ҚЫЗЫЛ КОМАНДА</h3>
-      <div class="final-number" id="finalRed">0</div>
-      <p>ЖАЛПЫ ШАПАЛАҚ</p>
-      <div id="finalRedPlayers">Қатысушылар: 0</div>
-    </div>
-
-    <div class="winner-trophy">🏆</div>
-
-    <div class="winner-team blue-result">
-      <h3>🔵 КӨК КОМАНДА</h3>
-      <div class="final-number" id="finalBlue">0</div>
-      <p>ЖАЛПЫ ШАПАЛАҚ</p>
-      <div id="finalBluePlayers">Қатысушылар: 0</div>
-    </div>
-
-  </div>
-
-  <div class="best-player-card">
-    <div class="best-heading">⭐ ҮЗДІК ҚАТЫСУШЫ ⭐</div>
-    <div class="best-name" id="bestName">—</div>
-    <div class="best-team" id="bestTeam"></div>
-    <div class="best-score" id="bestScore">0 шапалақ</div>
-  </div>
-
-  <div class="final-progress">
-    <div class="final-red-progress" id="finalRedProgress"></div>
-    <div class="final-blue-progress" id="finalBlueProgress"></div>
-  </div>
-
-  <div class="final-percentages">
-    <span id="finalRedPercent">50%</span>
-    <span id="finalBluePercent">50%</span>
-  </div>
-
-</section>
-
-<script src="/socket.io/socket.io.js"></script>
-
-<script>
-const socket = io();
-
-const $ = id => document.getElementById(id);
-
-let lastStatus = "waiting";
-
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-
-  return String(minutes).padStart(2, "0") + ":" +
-         String(secs).padStart(2, "0");
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-// QR КОДТАРДЫ ЖҮКТЕУ
-fetch("/api/qr")
-  .then(response => {
-    if (!response.ok) throw new Error("QR жүктелмеді");
-    return response.json();
-  })
-  .then(data => {
-    $("qrRed").src = data.red;
-    $("qrBlue").src = data.blue;
-  })
-  .catch(error => {
-    console.error("QR қатесі:", error);
-    $("gameMessage").textContent = "QR-КОДТЫ ЖҮКТЕУ ҚАТЕСІ";
-  });
+:root {
+  --gold: #ffd34e;
+  --red: #ff304f;
+  --blue: #168cff;
+}
 
-// ОЙЫН ДЕРЕКТЕРІ
-socket.on("game:update", data => {
+body {
+  min-height: 100vh;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background:
+    linear-gradient(rgba(2, 7, 24, .55), rgba(2, 7, 24, .78)),
+    url("stadium-bg.png") center center / cover fixed;
+  overflow-x: hidden;
+}
 
-  $("timer").textContent = formatTime(data.timeLeft);
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 25%, #ff304f22, transparent 30%),
+    radial-gradient(circle at 85% 25%, #168cff25, transparent 30%);
+  z-index: -1;
+}
 
-  $("redScore").textContent = data.scores.red;
-  $("blueScore").textContent = data.scores.blue;
+.hero {
+  padding: 24px 15px 12px;
+}
 
-  const players = data.players || [];
+.eyebrow {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
 
-  const red = players.filter(p => p.team === "red");
-  const blue = players.filter(p => p.team === "blue");
+.hero h1 {
+  color: var(--gold);
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 900;
+  text-shadow: 0 0 15px #ffb800, 0 0 35px #ff9d00;
+  margin: 8px 0;
+}
 
-  $("redPlayers").textContent =
-    "Қатысушылар: " + red.length;
+.hero p {
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
 
-  $("bluePlayers").textContent =
-    "Қатысушылар: " + blue.length;
+.timer-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 8px 35px;
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  background: #071329dd;
+  box-shadow: 0 0 22px #ffc62988;
+}
 
-  const total = data.scores.red + data.scores.blue;
+#timer {
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
 
-  const redPercent = total > 0
-    ? Math.round(data.scores.red / total * 100)
-    : 50;
+.arena {
+  width: min(1250px, 96%);
+  margin: 20px auto;
+  display: grid;
+  grid-template-columns: 1fr .85fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
 
-  const bluePercent = 100 - redPercent;
+.team,
+.center {
+  min-width: 0;
+  padding: 25px 15px;
+  border-radius: 25px;
+  background: linear-gradient(145deg, #15284cdd, #080f27ee);
+  backdrop-filter: blur(8px);
+}
 
-  $("redProgress").style.width = redPercent + "%";
-  $("blueProgress").style.width = bluePercent + "%";
+.team {
+  border: 2px solid;
+}
 
-  $("redPercent").textContent = redPercent + "%";
-  $("bluePercent").textContent = bluePercent + "%";
+.red {
+  border-color: var(--red);
+  box-shadow: 0 0 20px #ff304f88, inset 0 0 25px #ff304f20;
+}
 
-  // ОЙЫН КҮЙІ
-  if (data.status === "waiting") {
-    $("gameMessage").textContent = "ЖАРЫСҚА ДАЙЫНСЫЗ БА?";
-    $("start").disabled = false;
-    $("start").textContent = "🏆 ОЙЫНДЫ БАСТАУ";
+.blue {
+  border-color: var(--blue);
+  box-shadow: 0 0 20px #168cff88, inset 0 0 25px #168cff20;
+}
+
+.team-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.team-heading h2 {
+  font-size: clamp(17px, 2vw, 25px);
+}
+
+.team-dot,
+.live-indicator span {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: inline-block;
+  background: currentColor;
+}
+
+.red .team-dot {
+  color: var(--red);
+  box-shadow: 0 0 15px var(--red);
+}
+
+.blue .team-dot {
+  color: var(--blue);
+  box-shadow: 0 0 15px var(--blue);
+}
+
+.join-label {
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  color: #dce8ff;
+}
+
+.qr {
+  display: block;
+  width: clamp(110px, 15vw, 165px);
+  height: clamp(110px, 15vw, 165px);
+  object-fit: contain;
+  margin: auto;
+  padding: 7px;
+  background: white;
+  border-radius: 15px;
+}
+
+.score {
+  font-size: clamp(45px, 6vw, 70px);
+  font-weight: 900;
+  margin-top: 12px;
+}
+
+.red .score {
+  color: #ff5570;
+  text-shadow: 0 0 20px var(--red);
+}
+
+.blue .score {
+  color: #28a5ff;
+  text-shadow: 0 0 20px var(--blue);
+}
+
+.score-label,
+.players {
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.players {
+  padding-top: 14px;
+  border-top: 1px solid #ffffff33;
+}
+
+.center {
+  border: 2px solid #d5b44c;
+  box-shadow: 0 0 25px #ffc62955;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-indicator {
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #ff6a75;
+}
+
+.live-indicator span {
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  animation: pulse 1s infinite;
+}
+
+.versus {
+  color: var(--gold);
+  font-size: clamp(55px, 7vw, 85px);
+  font-weight: 900;
+  font-style: italic;
+  text-shadow: 0 0 20px #ffae00;
+  margin: 18px 0;
+}
+
+#gameMessage {
+  font-size: 19px;
+  font-weight: 900;
+  margin-bottom: 22px;
+}
+
+#start {
+  width: 100%;
+  padding: 16px 10px;
+  border: 2px solid #ffe28a;
+  border-radius: 16px;
+  color: #291900;
+  background: linear-gradient(135deg, #fff08b, #ffb500);
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 0 25px #ffbd36aa;
+  transition: transform .2s, filter .2s;
+}
+
+#start:hover:not(:disabled) {
+  transform: scale(1.04);
+  filter: brightness(1.15);
+}
+
+#start:disabled {
+  opacity: .7;
+  cursor: not-allowed;
+}
+
+.battle-text {
+  margin-top: 22px;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--gold);
+}
+
+.progress-area {
+  width: min(1100px, 90%);
+  margin: 25px auto 35px;
+}
+
+.progress-track,
+.final-progress {
+  display: flex;
+  width: 100%;
+  height: 18px;
+  overflow: hidden;
+  border: 2px solid white;
+  border-radius: 20px;
+  background: #111;
+  box-shadow: 0 0 15px #ffffff66;
+}
+
+.progress-red,
+.progress-blue,
+.final-red-progress,
+.final-blue-progress {
+  width: 50%;
+  transition: width .5s ease;
+}
+
+.progress-red,
+.final-red-progress {
+  background: linear-gradient(90deg, #a90020, #ff3656);
+}
+
+.progress-blue,
+.final-blue-progress {
+  background: linear-gradient(90deg, #0875df, #26c2ff);
+}
+
+.progress-labels,
+.final-percentages {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+  font-weight: 900;
+}
+
+/* ЖЕҢІМПАЗ ЭКРАНЫ */
+
+.results {
+  position: relative;
+  width: min(1150px, 94%);
+  margin: 30px auto;
+  padding: 30px 20px;
+  border: 2px solid var(--gold);
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at center, #47320d99, transparent 65%),
+    linear-gradient(145deg, #101a35f5, #030816f5);
+  box-shadow: 0 0 35px #ffc62988, inset 0 0 35px #ffc62922;
+  animation: reveal .8s ease both;
+}
+
+.results[hidden] {
+  display: none !important;
+}
+
+.winner-header h2 {
+  color: var(--gold);
+  font-size: clamp(25px, 4vw, 42px);
+  text-shadow: 0 0 18px #ffae00;
+}
+
+.result-crown {
+  font-size: 75px;
+  animation: crown 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px gold);
+}
+
+.winner-banner {
+  display: inline-block;
+  margin: 18px 0 25px;
+  padding: 12px 25px;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(90deg, #9b5a00, #ffcf36, #9b5a00);
+  font-size: clamp(19px, 3vw, 30px);
+  font-weight: 900;
+  text-shadow: 0 2px 5px #522900;
+  box-shadow: 0 0 25px #ffc62988;
+}
+
+.winner-teams {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.winner-team {
+  padding: 24px 12px;
+  border: 2px solid;
+  border-radius: 20px;
+  background: #081329dd;
+}
+
+.red-result {
+  border-color: var(--red);
+  box-shadow: 0 0 20px #ff304f66;
+}
+
+.blue-result {
+  border-color: var(--blue);
+  box-shadow: 0 0 20px #168cff66;
+}
+
+.winner-team h3 {
+  font-size: clamp(14px, 2vw, 23px);
+}
+
+.final-number {
+  font-size: clamp(38px, 6vw, 65px);
+  font-weight: 900;
+  margin: 12px 0;
+}
+
+.red-result .final-number {
+  color: #ff536d;
+}
+
+.blue-result .final-number {
+  color: #37adff;
+}
+
+.winner-team p,
+.winner-team div:last-child {
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.winner-trophy {
+  font-size: clamp(40px, 7vw, 85px);
+  animation: crown 2s infinite;
+  filter: drop-shadow(0 0 20px gold);
+}
+
+.best-player-card {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 22px;
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #49310cdd, #111a2f);
+  box-shadow: 0 0 25px #ffc62977;
+}
+
+.best-heading {
+  color: var(--gold);
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.best-name {
+  margin-top: 14px;
+  font-size: clamp(25px, 4vw, 42px);
+  font-weight: 900;
+}
+
+.best-team {
+  margin-top: 8px;
+  font-weight: bold;
+}
+
+.best-score {
+  margin-top: 10px;
+  color: var(--gold);
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.final-progress {
+  height: 20px;
+}
+
+.final-percentages {
+  font-size: 17px;
+  color: var(--gold);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: .3;
+    transform: scale(.75);
+  }
+}
+
+@keyframes crown {
+  50% {
+    transform: translateY(-8px) scale(1.08);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(.92) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@media (max-width: 750px) {
+  .arena {
+    grid-template-columns: 1fr;
+    width: 94%;
   }
 
-  if (data.status === "running") {
-    $("gameMessage").textContent = "ЖАРЫС БАСТАЛДЫ!";
-    $("start").disabled = true;
-    $("start").textContent = "🔥 ЖАРЫС ЖҮРУДЕ";
+  .center {
+    min-height: 260px;
   }
 
-  // ОЙЫН АЯҚТАЛҒАНДА
-  if (data.status === "finished") {
-
-    $("gameMessage").textContent = "ЖАРЫС АЯҚТАЛДЫ!";
-    $("start").disabled = false;
-    $("start").textContent = "ҚАЙТА БАСТАУ";
-
-    $("results").hidden = false;
-
-    // КОМАНДАЛАРДЫҢ НӘТИЖЕСІ
-    $("finalRed").textContent = data.scores.red;
-    $("finalBlue").textContent = data.scores.blue;
-
-    $("finalRedPlayers").textContent =
-      "Қатысушылар: " + red.length;
-
-    $("finalBluePlayers").textContent =
-      "Қатысушылар: " + blue.length;
-
-    // ЖЕҢІМПАЗДЫ АНЫҚТАУ
-    if (data.scores.red === data.scores.blue) {
-      $("winner").textContent = "🤝 ТЕҢ НӘТИЖЕ!";
-    } else if (data.scores.red > data.scores.blue) {
-      $("winner").textContent = "🔴 ҚЫЗЫЛ КОМАНДА ЖЕҢІМПАЗ!";
-    } else {
-      $("winner").textContent = "🔵 КӨК КОМАНДА ЖЕҢІМПАЗ!";
-    }
-
-    // ҮЗДІК ҚАТЫСУШЫ
-    const best = [...players].sort(
-      (a, b) => b.score - a.score
-    )[0];
-
-    if (best) {
-      $("bestName").textContent = best.name;
-
-      $("bestTeam").textContent =
-        best.team === "red"
-          ? "🔴 Қызыл команда"
-          : "🔵 Көк команда";
-
-      $("bestScore").textContent =
-        best.score.toLocaleString("kk-KZ") + " шапалақ";
-
-    } else {
-      $("bestName").textContent = "Қатысушы жоқ";
-      $("bestTeam").textContent = "";
-      $("bestScore").textContent = "0 шапалақ";
-    }
-
-    // ҚОРЫТЫНДЫ ПАЙЫЗДАР
-    $("finalRedProgress").style.width = redPercent + "%";
-    $("finalBlueProgress").style.width = bluePercent + "%";
-
-    $("finalRedPercent").textContent = redPercent + "%";
-    $("finalBluePercent").textContent = bluePercent + "%";
-
-    if (lastStatus !== "finished") {
-      $("results").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-    }
-
-  } else {
-    $("results").hidden = true;
+  .winner-teams {
+    grid-template-columns: 1fr;
   }
 
-  lastStatus = data.status;
-});
-
-// ОЙЫНДЫ БАСТАУ
-$("start").addEventListener("click", async () => {
-
-  $("start").disabled = true;
-
-  try {
-    const response = await fetch("/api/start", {
-      method: "POST"
-    });
-
-    if (!response.ok) {
-      throw new Error("Ойынды бастау мүмкін болмады");
-    }
-
-  } catch (error) {
-    $("gameMessage").textContent = error.message;
-    $("start").disabled = false;
+  .winner-trophy {
+    order: -1;
   }
 
-});
-</script>
-
-</body>
-</html>
+  .results {
+    padding: 22px 12px;
+  }
+}
