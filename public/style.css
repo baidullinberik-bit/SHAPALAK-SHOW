@@ -6,23 +6,33 @@
 }
 
 :root {
-  --gold: #ffd45c;
+  --gold: #ffd76a;
   --red: #ff263f;
   --blue: #168cff;
+}
+
+html {
+  min-height: 100%;
 }
 
 body.tv {
   margin: 0;
   min-height: 100vh;
-  padding: 20px 4%;
+  padding: 18px 3%;
   overflow-x: hidden;
-  color: white;
+  color: #fff;
   font-family: 'Montserrat', Arial, sans-serif;
+
+  /* Стадионның нақты фон суреті */
   background:
-    radial-gradient(ellipse at 50% 85%, rgba(255,153,40,.22), transparent 35%),
-    radial-gradient(ellipse at 0% 15%, rgba(0,135,255,.35), transparent 32%),
-    radial-gradient(ellipse at 100% 15%, rgba(0,135,255,.35), transparent 32%),
-    linear-gradient(180deg, #07152d 0%, #101d38 45%, #050b18 100%);
+    linear-gradient(
+      180deg,
+      rgba(3, 9, 24, .28),
+      rgba(3, 9, 24, .55)
+    ),
+    url("stadium-bg.png") center center / cover fixed,
+    #07152d;
+
   position: relative;
 }
 
@@ -31,43 +41,45 @@ body.tv::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: .35;
   background:
-    repeating-linear-gradient(90deg, transparent 0 90px, rgba(255,255,255,.025) 91px 93px),
-    linear-gradient(180deg, transparent 55%, rgba(0,0,0,.8));
+    linear-gradient(90deg,
+      rgba(255, 0, 35, .09),
+      transparent 35%,
+      transparent 65%,
+      rgba(0, 110, 255, .10)
+    ),
+    linear-gradient(180deg, transparent 55%, rgba(0,0,0,.45));
 }
 
 .stadium-lights {
   position: fixed;
   inset: 0 0 auto;
-  height: 220px;
+  height: 160px;
   pointer-events: none;
+  z-index: 0;
   background:
-    radial-gradient(ellipse at 4% 5%, rgba(255,255,255,.95), transparent 3%),
-    radial-gradient(ellipse at 10% 12%, rgba(100,190,255,.65), transparent 14%),
-    radial-gradient(ellipse at 96% 5%, rgba(255,255,255,.95), transparent 3%),
-    radial-gradient(ellipse at 90% 12%, rgba(100,190,255,.65), transparent 14%);
-  filter: blur(8px);
+    radial-gradient(ellipse at 5% 0%, rgba(255,255,255,.24), transparent 18%),
+    radial-gradient(ellipse at 95% 0%, rgba(255,255,255,.24), transparent 18%);
 }
 
 .hero {
   position: relative;
-  text-align: center;
   z-index: 1;
-  margin: 5px auto 25px;
+  text-align: center;
+  margin: 0 auto 22px;
 }
 
 .eyebrow {
   color: #ffe8a0;
   font-size: 12px;
-  letter-spacing: 5px;
+  letter-spacing: 4px;
   font-weight: 800;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(35px, 5vw, 68px);
+  font-size: clamp(34px, 5vw, 64px);
   font-weight: 900;
   letter-spacing: 2px;
   color: #ffe18a;
@@ -75,15 +87,16 @@ body.tv::before {
     0 2px 0 #a85a08,
     0 4px 0 #6c3700,
     0 0 15px rgba(255,190,40,.9),
-    0 0 35px rgba(255,160,20,.5);
+    0 0 35px rgba(255,160,20,.6);
 }
 
 .hero p {
-  margin: 7px 0 17px;
+  margin: 6px 0 15px;
   color: #fff;
-  font-size: clamp(12px, 1.5vw, 17px);
-  font-weight: 700;
+  font-size: clamp(11px, 1.4vw, 16px);
+  font-weight: 800;
   letter-spacing: 1px;
+  text-shadow: 0 2px 8px #000;
 }
 
 .timer-box {
@@ -92,19 +105,21 @@ body.tv::before {
   justify-content: center;
   gap: 12px;
   min-width: 210px;
-  padding: 8px 28px;
+  padding: 7px 28px;
   border: 2px solid var(--gold);
-  border-radius: 25px;
+  border-radius: 22px;
   background: linear-gradient(180deg, #26334b, #090f1d);
-  box-shadow: 0 0 15px rgba(255,198,55,.65), inset 0 0 12px rgba(255,255,255,.1);
+  box-shadow:
+    0 0 15px rgba(255,198,55,.7),
+    inset 0 0 12px rgba(255,255,255,.1);
 }
 
 .timer-box span {
-  font-size: 28px;
+  font-size: 27px;
 }
 
 #timer {
-  font-size: clamp(32px, 4vw, 48px);
+  font-size: clamp(32px, 4vw, 45px);
   line-height: 1;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -117,38 +132,42 @@ body.tv::before {
   display: grid;
   grid-template-columns: 1fr .72fr 1fr;
   align-items: stretch;
-  gap: 20px;
-  max-width: 1450px;
+  gap: 18px;
+  max-width: 1500px;
   margin: 0 auto;
 }
 
 .team,
 .center {
   min-width: 0;
-  min-height: 350px;
-  border-radius: 28px;
-  padding: 24px 18px;
+  min-height: 355px;
+  border-radius: 25px;
+  padding: 22px 16px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(10px);
-  background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(5,12,28,.78));
+  backdrop-filter: blur(9px);
+  background: linear-gradient(
+    145deg,
+    rgba(8, 17, 38, .82),
+    rgba(5, 12, 28, .72)
+  );
 }
 
 .team.red {
-  border: 2px solid rgba(255,53,76,.9);
+  border: 2px solid rgba(255,53,76,.95);
   box-shadow:
-    0 0 12px rgba(255,35,60,.7),
-    inset 0 0 25px rgba(255,35,60,.16);
+    0 0 15px rgba(255,35,60,.75),
+    inset 0 0 28px rgba(255,35,60,.20);
 }
 
 .team.blue {
   border: 2px solid rgba(30,145,255,.95);
   box-shadow:
-    0 0 12px rgba(0,130,255,.8),
-    inset 0 0 25px rgba(0,130,255,.18);
+    0 0 15px rgba(0,130,255,.8),
+    inset 0 0 28px rgba(0,130,255,.20);
 }
 
 .team-heading {
@@ -160,13 +179,14 @@ body.tv::before {
 
 .team-heading h2 {
   margin: 0;
-  font-size: clamp(17px, 2vw, 25px);
+  font-size: clamp(16px, 1.9vw, 24px);
   font-weight: 900;
+  text-shadow: 0 2px 8px #000;
 }
 
 .team-dot {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   flex: 0 0 auto;
   border-radius: 50%;
   background: var(--red);
@@ -179,26 +199,26 @@ body.tv::before {
 }
 
 .join-label {
-  margin: 18px 0 10px;
+  margin: 17px 0 10px;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1px;
-  color: #dbe6ff;
+  text-shadow: 0 2px 6px #000;
 }
 
 .qr {
-  width: clamp(105px, 13vw, 160px);
-  height: clamp(105px, 13vw, 160px);
+  width: clamp(105px, 12vw, 150px);
+  height: clamp(105px, 12vw, 150px);
   padding: 7px;
   border-radius: 12px;
   background: white;
   object-fit: contain;
-  box-shadow: 0 0 20px rgba(255,255,255,.35);
+  box-shadow: 0 0 20px rgba(255,255,255,.45);
 }
 
 .score {
   margin-top: 12px;
-  font-size: clamp(42px, 6vw, 68px);
+  font-size: clamp(42px, 5.5vw, 66px);
   line-height: 1;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -222,47 +242,52 @@ body.tv::before {
 }
 
 .players {
-  margin-top: 15px;
-  padding-top: 12px;
+  margin-top: 14px;
+  padding-top: 11px;
   width: 100%;
-  border-top: 1px solid rgba(255,255,255,.2);
+  border-top: 1px solid rgba(255,255,255,.22);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .center {
   gap: 18px;
-  border: 1px solid rgba(255,211,95,.55);
-  box-shadow: 0 0 25px rgba(255,191,56,.12);
+  border: 2px solid rgba(255,211,95,.7);
+  box-shadow:
+    0 0 25px rgba(255,191,56,.2),
+    inset 0 0 30px rgba(255,190,40,.08);
 }
 
 .versus {
-  font-size: 54px;
+  font-size: clamp(45px, 5vw, 68px);
   line-height: 1;
   font-weight: 900;
-  color: #ffdc73;
   font-style: italic;
-  text-shadow: 0 0 18px #ff9c20;
+  color: #ffdc73;
+  text-shadow:
+    0 0 12px #ff9c20,
+    0 0 28px #ffb72e;
 }
 
 #gameMessage {
-  font-size: clamp(17px, 2vw, 23px);
+  font-size: clamp(16px, 1.9vw, 22px);
   font-weight: 900;
   text-align: center;
   color: #ffe9ae;
+  text-shadow: 0 2px 8px #000;
 }
 
 #start {
   width: 100%;
-  padding: 16px 10px;
+  padding: 15px 9px;
   border: 2px solid #ffe49a;
   border-radius: 15px;
   background: linear-gradient(180deg, #ffe17b, #e99b16);
   color: #241400;
-  font-size: clamp(12px, 1.3vw, 17px);
+  font-size: clamp(12px, 1.3vw, 16px);
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 0 20px rgba(255,191,35,.55);
+  box-shadow: 0 0 20px rgba(255,191,35,.65);
   transition: transform .2s, filter .2s;
 }
 
@@ -278,7 +303,7 @@ body.tv::before {
 
 .battle-text {
   color: #ffe6a1;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 900;
   text-align: center;
 }
@@ -305,17 +330,17 @@ body.tv::before {
   position: relative;
   z-index: 1;
   max-width: 1100px;
-  margin: 25px auto 15px;
+  margin: 24px auto 15px;
 }
 
 .progress-track {
-  height: 25px;
+  height: 24px;
   display: flex;
   overflow: hidden;
-  border: 3px solid #a9c2e6;
+  border: 3px solid #c4d7ef;
   border-radius: 30px;
   background: #111c30;
-  box-shadow: 0 0 15px rgba(255,255,255,.3);
+  box-shadow: 0 0 15px rgba(255,255,255,.35);
 }
 
 .progress-red {
@@ -336,6 +361,7 @@ body.tv::before {
   padding: 5px 12px;
   font-size: 15px;
   font-weight: 900;
+  text-shadow: 0 2px 6px #000;
 }
 
 .results {
@@ -348,7 +374,7 @@ body.tv::before {
   border: 3px solid var(--gold);
   border-radius: 25px;
   background: linear-gradient(145deg, #30230d, #080f20 75%);
-  box-shadow: 0 0 35px rgba(255,190,40,.5);
+  box-shadow: 0 0 35px rgba(255,190,40,.6);
 }
 
 .results[hidden] {
@@ -394,12 +420,16 @@ body.tv::before {
 }
 
 @keyframes pulse {
-  50% { opacity: .3; transform: scale(.75); }
+  50% {
+    opacity: .3;
+    transform: scale(.75);
+  }
 }
 
 @media (max-width: 800px) {
   body.tv {
     padding: 15px 12px;
+    background-attachment: scroll;
   }
 
   .arena {
