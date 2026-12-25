@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ШАПАЛАҚ ШОУ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="tv">
+
+<header>
+  <h1>👏 ШАПАЛАҚ ШОУ</h1>
+  <div id="timer">02:00</div>
+</header>
+
+<main>
+  <section class="team red">
+    <h2>🔴 ҚЫЗЫЛ КОМАНДА</h2>
+    <img id="qrRed" alt="Қызыл команда QR">
+    <div class="score" id="redScore">0</div>
+    <p>ШАПАЛАҚ</p>
+    <div id="redPlayers">Қатысушылар: 0</div>
+  </section>
+
+  <section class="center">
+    <h2>ЖАРЫС БАСТАЛДЫ!</h2>
+    <button id="start">ОЙЫНДЫ БАСТАУ</button>
+    <h3>🏆 ЖЕҢІС ҮШІН КҮРЕС!</h3>
+  </section>
+
+  <section class="team blue">
+    <h2>🔵 КӨК КОМАНДА</h2>
+    <img id="qrBlue" alt="Көк команда QR">
+    <div class="score" id="blueScore">0</div>
+    <p>ШАПАЛАҚ</p>
+    <div id="bluePlayers">Қатысушылар: 0</div>
+  </section>
+</main>
+
+<section id="results" hidden>
+  <h2>🏆 ОЙЫН АЯҚТАЛДЫ!</h2>
+  <h3 id="winner"></h3>
+  <div id="finalScores"></div>
+  <h2>⭐ ҮЗДІК ҚАТЫСУШЫ</h2>
+  <div id="bestPlayer"></div>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+
+fetch("/api/qr")
+  .then(r => r.json())
+  .then(q => {
+    document.getElementById("qrRed").src = q.red;
+    document.getElementById("qrBlue").src = q.blue;
+  });
+
+socket.on("game:update", data => {
+  document.getElementById("timer").textContent =
+    "0" + Math.floor(data.timeLeft / 60) + ":" +
+    String(data.timeLeft % 60).padStart(2, "0");
+
+  document.getElementById("redScore").textContent = data.scores.red;
+  document.getElementById("blueScore").textContent = data.scores.blue;
+
+  const red = data.players.filter(p => p.team === "red");
+  const blue = data.players.filter(p => p.team === "blue");
+
+  document.getElementById("redPlayers").textContent =
+    "Қатысушылар: " + red.length;
+  document.getElementById("bluePlayers").textContent =
+    "Қатысушылар: " + blue.length;
+
+  if (data.status === "finished") {
+    document.getElementById("results").hidden = false;
+    document.getElementById("winner").textContent =
+      data.scores.red === data.scores.blue ? "ТЕҢ НӘТИЖЕ!" :
+      data.scores.red > data.scores.blue ? "🔴 ҚЫЗЫЛ КОМАНДА!" :
+      "🔵 КӨК КОМАНДА!";
+
+    document.getElementById("finalScores").textContent =
+      "Қызыл: " + data.scores.red + " | Көк: " + data.scores.blue;
+
+    const best = [...data.players].sort((a,b) => b.score-a.score)[0];
+    document.getElementById("bestPlayer").textContent =
+      best ? best.name + " — " + best.score + " шапалақ" : "Қатысушы жоқ";
+  } else {
+    document.getElementById("results").hidden = true;
+  }
+});
+
+document.getElementById("start").onclick = () => {
+  fetch("/api/start", {method:"POST"});
+};
+</script>
+</body>
+</html>

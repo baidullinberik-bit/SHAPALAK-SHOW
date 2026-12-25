@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ШАПАЛАҚ ШОУ — Қатысу</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="join">
+<div class="join-card">
+  <h1>👏 ШАПАЛАҚ ШОУ</h1>
+  <h2 id="teamTitle">КОМАНДА</h2>
+
+  <input id="playerName" placeholder="Атыңды жаз..." maxlength="30">
+
+  <button id="joinBtn">ОЙЫНҒА ҚОСЫЛУ</button>
+
+  <div id="gameArea" hidden>
+    <h2>ДАЙЫНСЫҢ БА?</h2>
+    <div id="phoneTimer">02:00</div>
+    <div id="myScore">0</div>
+    <p>МЕНІҢ ШАПАЛАҒЫМ</p>
+    <button id="micBtn">🎤 МИКРОФОНДЫ ҚОСУ</button>
+    <p id="status">Ойынның басталуын күт...</p>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const params = new URLSearchParams(location.search);
+const team = params.get("team");
+const validTeam = ["red","blue"].includes(team);
+
+const title = document.getElementById("teamTitle");
+title.textContent = team === "red" ? "🔴 ҚЫЗЫЛ КОМАНДА" : "🔵 КӨК КОМАНДА";
+
+let joined = false;
+let running = false;
+let audioContext;
+let analyser;
+let stream;
+let lastClap = 0;
+let myScore = 0;
+let loopId;
+
+const statusText = document.getElementById("status");
+
+document.getElementById("joinBtn").onclick = () => {
+  if (!validTeam) {
+    statusText.textContent = "QR-код дұрыс емес.";
+    return;
+  }
+
+  const name = document.getElementById("playerName").value.trim();
+  if (!name) {
+    alert("Атыңды жаз!");
+    return;
+  }
+
+  socket.emit("player:join", {name, team});
+  joined = true;
+  document.getElementById("gameArea").hidden = false;
+  document.getElementById("joinBtn").hidden = true;
+  document.getElementById("playerName").disabled = true;
+};
+
+socket.on("game:update", data => {
+  running = data.status === "running";
+
+  document.getElementById("phoneTimer").textContent =
+    "0" + Math.floor(data.timeLeft / 60) + ":" +
+    String(data.timeLeft % 60).padStart(2, "0");
+
+  if (data.status === "running") {
+    statusText.textContent = "👏 ШАПАЛАҚ ҰР!";
+  } else if (data.status === "finished") {
+    statusText.textContent = "ОЙЫН АЯҚТАЛДЫ!";
+  } else {
+    statusText.textContent = "Ойынның басталуын күт...";
+  }
+});
+
+document.getElementById("micBtn").onclick = async () => {
+  if (!joined) return;
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    audioContext = new AudioContext();
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 1024;
+
+    const source = audioContext.createMediaStreamSource(stream);
+    source.connect(analyser);
+
+    statusText.textContent = "Микрофон қосылды! Ойынды күт...";
+    document.getElementById("micBtn").disabled = true;
+    detectClaps();
+  } catch (err) {
+    statusText.textContent = "Микрофонға рұқсат берілмеді.";
+  }
+};
+
+function detectClaps() {
+  const data = new Uint8Array(analyser.fftSize);
+
+  function check() {
+    analyser.getByteTimeDomainData(data);
+
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) {
+      const v = (data[i] - 128) / 128;
+      sum += v * v;
+    }
+
+    const rms = Math.sqrt(sum / data.length);
+    const now = Date.now();
+
+    if (running && rms > 0.20 && now - lastClap > 350) {
+      lastClap = now;
+      myScore++;
+      document.getElementById("myScore").textContent = myScore;
+      socket.emit("player:clap", 1);
+    }
+
+    if (running) {
+      loopId = requestAnimationFrame(check);
+    } else {
+      loopId = requestAnimationFrame(check);
+    }
+  }
+
+  check();
+}
+</script>
+</body>
+</html>

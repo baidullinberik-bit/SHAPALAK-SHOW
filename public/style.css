@@ -1,0 +1,138 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background:
+    linear-gradient(rgba(5,10,25,.82), rgba(5,10,25,.94)),
+    radial-gradient(circle at center, #24446c, #050914);
+  color: white;
+  min-height: 100vh;
+}
+
+header {
+  text-align: center;
+  padding: 20px;
+}
+
+header h1 {
+  font-size: clamp(30px, 5vw, 65px);
+  color: #f5d36a;
+  text-shadow: 0 0 25px #d99b2b;
+  margin: 5px;
+}
+
+#timer {
+  font-size: 65px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 0 20px #ffffff;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  padding: 20px;
+  align-items: stretch;
+}
+
+.team, .center {
+  text-align: center;
+  padding: 25px;
+  border-radius: 22px;
+  background: rgba(255,255,255,.07);
+  border: 2px solid rgba(255,255,255,.15);
+  box-shadow: 0 0 30px rgba(0,0,0,.5);
+}
+
+.red {
+  border-color: #ef3349;
+  box-shadow: 0 0 25px rgba(239,51,73,.35);
+}
+
+.blue {
+  border-color: #2589ff;
+  box-shadow: 0 0 25px rgba(37,137,255,.35);
+}
+
+.team h2 {
+  font-size: clamp(17px, 2vw, 27px);
+}
+
+.team img {
+  width: 140px;
+  height: 140px;
+  background: white;
+  padding: 8px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.score {
+  font-size: clamp(45px, 5vw, 75px);
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+.red .score {
+  color: #ff5368;
+}
+
+.blue .score {
+  color: #4ca2ff;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(255,255,255,.04);
+}
+
+.center h2 {
+  color: #f5d36a;
+  font-size: 30px;
+}
+
+button {
+  padding: 20px;
+  border: none;
+  border-radius: 15px;
+  background: linear-gradient(90deg, #d69b28, #ffe18b);
+  color: #171717;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 25px rgba(245,211,106,.4);
+}
+
+button:hover {
+  transform: scale(1.04);
+}
+
+#results {
+  text-align: center;
+  padding: 30px;
+  background: #17243a;
+  border: 2px solid #f5d36a;
+  border-radius: 20px;
+  margin: 20px;
+}
+
+#results h2 {
+  color: #f5d36a;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width: 800px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
