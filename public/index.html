@@ -9,91 +9,176 @@
 </head>
 <body class="tv">
 
-<header>
+<div class="stadium-lights"></div>
+
+<header class="hero">
+  <div class="eyebrow">★ ★ ★  ҮЛКЕН ОЙЫН-ШОУ  ★ ★ ★</div>
   <h1>👏 ШАПАЛАҚ ШОУ</h1>
-  <div id="timer">02:00</div>
+  <p>ЕКІ КОМАНДА АРАСЫНДАҒЫ ШАПАЛАҚ ЖАРЫСЫ</p>
+  <div class="timer-box">
+    <span>⏱</span>
+    <div id="timer">02:00</div>
+  </div>
 </header>
 
-<main>
+<main class="arena">
+
   <section class="team red">
-    <h2>🔴 ҚЫЗЫЛ КОМАНДА</h2>
-    <img id="qrRed" alt="Қызыл команда QR">
+    <div class="team-heading">
+      <span class="team-dot"></span>
+      <h2>ҚЫЗЫЛ КОМАНДА</h2>
+    </div>
+    <p class="join-label">ҚОСЫЛУ ҮШІН СКАНЕРЛЕҢІЗ</p>
+    <img id="qrRed" class="qr" alt="Қызыл команда QR">
     <div class="score" id="redScore">0</div>
-    <p>ШАПАЛАҚ</p>
-    <div id="redPlayers">Қатысушылар: 0</div>
+    <div class="score-label">👏 ШАПАЛАҚ</div>
+    <div class="players" id="redPlayers">👤 Қатысушылар: 0</div>
   </section>
 
   <section class="center">
-    <h2>ЖАРЫС БАСТАЛДЫ!</h2>
-    <button id="start">ОЙЫНДЫ БАСТАУ</button>
-    <h3>🏆 ЖЕҢІС ҮШІН КҮРЕС!</h3>
+    <div class="versus">VS</div>
+    <div id="gameMessage">ЖАРЫСҚА ДАЙЫНСЫЗ БА?</div>
+    <button id="start">▶ ОЙЫНДЫ БАСТАУ</button>
+    <div class="battle-text">🏆 ЖЕҢІС ҮШІН КҮРЕС!</div>
+    <div class="live-indicator">
+      <span></span> LIVE
+    </div>
   </section>
 
   <section class="team blue">
-    <h2>🔵 КӨК КОМАНДА</h2>
-    <img id="qrBlue" alt="Көк команда QR">
+    <div class="team-heading">
+      <span class="team-dot"></span>
+      <h2>КӨК КОМАНДА</h2>
+    </div>
+    <p class="join-label">ҚОСЫЛУ ҮШІН СКАНЕРЛЕҢІЗ</p>
+    <img id="qrBlue" class="qr" alt="Көк команда QR">
     <div class="score" id="blueScore">0</div>
-    <p>ШАПАЛАҚ</p>
-    <div id="bluePlayers">Қатысушылар: 0</div>
+    <div class="score-label">👏 ШАПАЛАҚ</div>
+    <div class="players" id="bluePlayers">👤 Қатысушылар: 0</div>
   </section>
+
 </main>
 
-<section id="results" hidden>
-  <h2>🏆 ОЙЫН АЯҚТАЛДЫ!</h2>
+<section class="progress-area">
+  <div class="progress-track">
+    <div class="progress-red" id="redBar"></div>
+    <div class="progress-blue" id="blueBar"></div>
+  </div>
+  <div class="progress-labels">
+    <span id="redPercent">50%</span>
+    <span id="bluePercent">50%</span>
+  </div>
+</section>
+
+<section id="results" class="results" hidden>
+  <div class="result-crown">🏆</div>
+  <h2>ОЙЫН АЯҚТАЛДЫ!</h2>
   <h3 id="winner"></h3>
-  <div id="finalScores"></div>
-  <h2>⭐ ҮЗДІК ҚАТЫСУШЫ</h2>
-  <div id="bestPlayer"></div>
+  <div class="final-scores" id="finalScores"></div>
+  <h2 class="best-title">⭐ ЕҢ КӨП ШАПАЛАҚ СОҚҚАН ҚАТЫСУШЫ</h2>
+  <div id="bestPlayer" class="best-player"></div>
 </section>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
 
+const $ = id => document.getElementById(id);
+
 fetch("/api/qr")
   .then(r => r.json())
   .then(q => {
-    document.getElementById("qrRed").src = q.red;
-    document.getElementById("qrBlue").src = q.blue;
+    $("qrRed").src = q.red;
+    $("qrBlue").src = q.blue;
+  })
+  .catch(() => {
+    $("gameMessage").textContent = "QR КОДТАРДЫ ЖҮКТЕУ ҚАТЕСІ";
   });
 
 socket.on("game:update", data => {
-  document.getElementById("timer").textContent =
-    "0" + Math.floor(data.timeLeft / 60) + ":" +
-    String(data.timeLeft % 60).padStart(2, "0");
+  const minutes = Math.floor(data.timeLeft / 60);
+  const seconds = data.timeLeft % 60;
 
-  document.getElementById("redScore").textContent = data.scores.red;
-  document.getElementById("blueScore").textContent = data.scores.blue;
+  $("timer").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+
+  $("redScore").textContent = data.scores.red;
+  $("blueScore").textContent = data.scores.blue;
 
   const red = data.players.filter(p => p.team === "red");
   const blue = data.players.filter(p => p.team === "blue");
 
-  document.getElementById("redPlayers").textContent =
-    "Қатысушылар: " + red.length;
-  document.getElementById("bluePlayers").textContent =
-    "Қатысушылар: " + blue.length;
+  $("redPlayers").textContent = "👤 Қатысушылар: " + red.length;
+  $("bluePlayers").textContent = "👤 Қатысушылар: " + blue.length;
+
+  const total = data.scores.red + data.scores.blue;
+  const redPercent = total ? Math.round(data.scores.red / total * 100) : 50;
+  const bluePercent = 100 - redPercent;
+
+  $("redBar").style.width = redPercent + "%";
+  $("blueBar").style.width = bluePercent + "%";
+  $("redPercent").textContent = redPercent + "%";
+  $("bluePercent").textContent = bluePercent + "%";
+
+  if (data.status === "waiting") {
+    $("gameMessage").textContent = "ЖАРЫСҚА ДАЙЫНСЫЗ БА?";
+    $("start").disabled = false;
+    $("start").textContent = "▶ ОЙЫНДЫ БАСТАУ";
+  }
+
+  if (data.status === "running") {
+    $("gameMessage").textContent = "ЖАРЫС БАСТАЛДЫ!";
+    $("start").disabled = true;
+    $("start").textContent = "🔥 ЖАРЫС ЖҮРІП ЖАТЫР";
+  }
 
   if (data.status === "finished") {
-    document.getElementById("results").hidden = false;
-    document.getElementById("winner").textContent =
+    $("gameMessage").textContent = "МӘРЕГЕ ЖЕТТІК!";
+    $("start").disabled = false;
+    $("start").textContent = "↻ ҚАЙТА БАСТАУ";
+
+    $("results").hidden = false;
+
+    $("winner").textContent =
       data.scores.red === data.scores.blue ? "ТЕҢ НӘТИЖЕ!" :
-      data.scores.red > data.scores.blue ? "🔴 ҚЫЗЫЛ КОМАНДА!" :
-      "🔵 КӨК КОМАНДА!";
+      data.scores.red > data.scores.blue
+        ? "🔴 ЖЕҢІМПАЗ — ҚЫЗЫЛ КОМАНДА!"
+        : "🔵 ЖЕҢІМПАЗ — КӨК КОМАНДА!";
 
-    document.getElementById("finalScores").textContent =
-      "Қызыл: " + data.scores.red + " | Көк: " + data.scores.blue;
+    $("finalScores").textContent =
+      "🔴 Қызыл: " + data.scores.red +
+      "     |     🔵 Көк: " + data.scores.blue;
 
-    const best = [...data.players].sort((a,b) => b.score-a.score)[0];
-    document.getElementById("bestPlayer").textContent =
-      best ? best.name + " — " + best.score + " шапалақ" : "Қатысушы жоқ";
+    const bestScore = Math.max(0, ...data.players.map(p => p.score));
+    const bestPlayers = data.players.filter(p => p.score === bestScore && bestScore > 0);
+
+    $("bestPlayer").textContent = bestPlayers.length
+      ? bestPlayers.map(p =>
+          p.name + " — " + p.score + " шапалақ (" +
+          (p.team === "red" ? "Қызыл команда" : "Көк команда") + ")"
+        ).join(" | ")
+      : "Қатысушы жоқ";
   } else {
-    document.getElementById("results").hidden = true;
+    $("results").hidden = true;
   }
 });
 
-document.getElementById("start").onclick = () => {
-  fetch("/api/start", {method:"POST"});
+$("start").onclick = () => {
+  $("start").disabled = true;
+  fetch("/api/start", { method: "POST" })
+    .then(async response => {
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Ойынды бастау мүмкін болмады");
+      }
+    })
+    .catch(error => {
+      $("gameMessage").textContent = error.message;
+      $("start").disabled = false;
+    });
 };
 </script>
+
 </body>
 </html>
