@@ -81,13 +81,54 @@
   </div>
 </section>
 
+<!-- ЖЕҢІМПАЗ ЭКРАНЫ -->
 <section class="results" id="results" hidden>
-  <div class="result-crown">🏆</div>
-  <h2>ОЙЫН АЯҚТАЛДЫ!</h2>
-  <h3 id="winner"></h3>
-  <div class="final-scores" id="finalScores"></div>
-  <h2 class="best-title">⭐ ҮЗДІК ҚАТЫСУШЫ</h2>
-  <div class="best-player" id="bestPlayer"></div>
+
+  <div class="winner-header">
+    <div class="result-crown">🏆</div>
+    <h2>ОЙЫН АЯҚТАЛДЫ!</h2>
+    <div class="winner-banner" id="winner">
+      ЖЕҢІМПАЗ АНЫҚТАЛДЫ!
+    </div>
+  </div>
+
+  <div class="winner-teams">
+
+    <div class="winner-team red-result">
+      <h3>🔴 ҚЫЗЫЛ КОМАНДА</h3>
+      <div class="final-number" id="finalRed">0</div>
+      <p>ЖАЛПЫ ШАПАЛАҚ</p>
+      <div id="finalRedPlayers">Қатысушылар: 0</div>
+    </div>
+
+    <div class="winner-trophy">🏆</div>
+
+    <div class="winner-team blue-result">
+      <h3>🔵 КӨК КОМАНДА</h3>
+      <div class="final-number" id="finalBlue">0</div>
+      <p>ЖАЛПЫ ШАПАЛАҚ</p>
+      <div id="finalBluePlayers">Қатысушылар: 0</div>
+    </div>
+
+  </div>
+
+  <div class="best-player-card">
+    <div class="best-heading">⭐ ҮЗДІК ҚАТЫСУШЫ ⭐</div>
+    <div class="best-name" id="bestName">—</div>
+    <div class="best-team" id="bestTeam"></div>
+    <div class="best-score" id="bestScore">0 шапалақ</div>
+  </div>
+
+  <div class="final-progress">
+    <div class="final-red-progress" id="finalRedProgress"></div>
+    <div class="final-blue-progress" id="finalBlueProgress"></div>
+  </div>
+
+  <div class="final-percentages">
+    <span id="finalRedPercent">50%</span>
+    <span id="finalBluePercent">50%</span>
+  </div>
+
 </section>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -97,6 +138,17 @@ const socket = io();
 
 const $ = id => document.getElementById(id);
 
+let lastStatus = "waiting";
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+
+  return String(minutes).padStart(2, "0") + ":" +
+         String(secs).padStart(2, "0");
+}
+
+// QR КОДТАРДЫ ЖҮКТЕУ
 fetch("/api/qr")
   .then(response => {
     if (!response.ok) throw new Error("QR жүктелмеді");
@@ -111,21 +163,16 @@ fetch("/api/qr")
     $("gameMessage").textContent = "QR-КОДТЫ ЖҮКТЕУ ҚАТЕСІ";
   });
 
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-
-  return String(minutes).padStart(2, "0") + ":" +
-         String(secs).padStart(2, "0");
-}
-
+// ОЙЫН ДЕРЕКТЕРІ
 socket.on("game:update", data => {
+
   $("timer").textContent = formatTime(data.timeLeft);
 
   $("redScore").textContent = data.scores.red;
   $("blueScore").textContent = data.scores.blue;
 
   const players = data.players || [];
+
   const red = players.filter(p => p.team === "red");
   const blue = players.filter(p => p.team === "blue");
 
@@ -137,7 +184,7 @@ socket.on("game:update", data => {
 
   const total = data.scores.red + data.scores.blue;
 
-  const redPercent = total
+  const redPercent = total > 0
     ? Math.round(data.scores.red / total * 100)
     : 50;
 
@@ -149,6 +196,7 @@ socket.on("game:update", data => {
   $("redPercent").textContent = redPercent + "%";
   $("bluePercent").textContent = bluePercent + "%";
 
+  // ОЙЫН КҮЙІ
   if (data.status === "waiting") {
     $("gameMessage").textContent = "ЖАРЫСҚА ДАЙЫНСЫЗ БА?";
     $("start").disabled = false;
@@ -161,37 +209,80 @@ socket.on("game:update", data => {
     $("start").textContent = "🔥 ЖАРЫС ЖҮРУДЕ";
   }
 
+  // ОЙЫН АЯҚТАЛҒАНДА
   if (data.status === "finished") {
+
     $("gameMessage").textContent = "ЖАРЫС АЯҚТАЛДЫ!";
     $("start").disabled = false;
     $("start").textContent = "ҚАЙТА БАСТАУ";
 
     $("results").hidden = false;
 
-    $("winner").textContent =
-      data.scores.red === data.scores.blue
-        ? "ТЕҢ НӘТИЖЕ!"
-        : data.scores.red > data.scores.blue
-          ? "🔴 ҚЫЗЫЛ КОМАНДА ЖЕҢІМПАЗ!"
-          : "🔵 КӨК КОМАНДА ЖЕҢІМПАЗ!";
+    // КОМАНДАЛАРДЫҢ НӘТИЖЕСІ
+    $("finalRed").textContent = data.scores.red;
+    $("finalBlue").textContent = data.scores.blue;
 
-    $("finalScores").textContent =
-      "Қызыл: " + data.scores.red +
-      " | Көк: " + data.scores.blue;
+    $("finalRedPlayers").textContent =
+      "Қатысушылар: " + red.length;
 
+    $("finalBluePlayers").textContent =
+      "Қатысушылар: " + blue.length;
+
+    // ЖЕҢІМПАЗДЫ АНЫҚТАУ
+    if (data.scores.red === data.scores.blue) {
+      $("winner").textContent = "🤝 ТЕҢ НӘТИЖЕ!";
+    } else if (data.scores.red > data.scores.blue) {
+      $("winner").textContent = "🔴 ҚЫЗЫЛ КОМАНДА ЖЕҢІМПАЗ!";
+    } else {
+      $("winner").textContent = "🔵 КӨК КОМАНДА ЖЕҢІМПАЗ!";
+    }
+
+    // ҮЗДІК ҚАТЫСУШЫ
     const best = [...players].sort(
       (a, b) => b.score - a.score
     )[0];
 
-    $("bestPlayer").textContent = best
-      ? best.name + " — " + best.score + " шапалақ"
-      : "Қатысушы жоқ";
+    if (best) {
+      $("bestName").textContent = best.name;
+
+      $("bestTeam").textContent =
+        best.team === "red"
+          ? "🔴 Қызыл команда"
+          : "🔵 Көк команда";
+
+      $("bestScore").textContent =
+        best.score.toLocaleString("kk-KZ") + " шапалақ";
+
+    } else {
+      $("bestName").textContent = "Қатысушы жоқ";
+      $("bestTeam").textContent = "";
+      $("bestScore").textContent = "0 шапалақ";
+    }
+
+    // ҚОРЫТЫНДЫ ПАЙЫЗДАР
+    $("finalRedProgress").style.width = redPercent + "%";
+    $("finalBlueProgress").style.width = bluePercent + "%";
+
+    $("finalRedPercent").textContent = redPercent + "%";
+    $("finalBluePercent").textContent = bluePercent + "%";
+
+    if (lastStatus !== "finished") {
+      $("results").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
+
   } else {
     $("results").hidden = true;
   }
+
+  lastStatus = data.status;
 });
 
+// ОЙЫНДЫ БАСТАУ
 $("start").addEventListener("click", async () => {
+
   $("start").disabled = true;
 
   try {
@@ -202,10 +293,12 @@ $("start").addEventListener("click", async () => {
     if (!response.ok) {
       throw new Error("Ойынды бастау мүмкін болмады");
     }
+
   } catch (error) {
     $("gameMessage").textContent = error.message;
     $("start").disabled = false;
   }
+
 });
 </script>
 
