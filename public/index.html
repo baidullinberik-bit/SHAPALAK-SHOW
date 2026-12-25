@@ -7,14 +7,16 @@
 <title>ШАПАЛАҚ ШОУ</title>
 <link rel="stylesheet" href="style.css">
 </head>
+
 <body class="tv">
 
 <div class="stadium-lights"></div>
 
 <header class="hero">
-  <div class="eyebrow">★ ★ ★  ҮЛКЕН ОЙЫН-ШОУ  ★ ★ ★</div>
+  <div class="eyebrow">★ ЕКІ КОМАНДА АРАСЫНДАҒЫ ЖАРЫС ★</div>
   <h1>👏 ШАПАЛАҚ ШОУ</h1>
-  <p>ЕКІ КОМАНДА АРАСЫНДАҒЫ ШАПАЛАҚ ЖАРЫСЫ</p>
+  <p>ҮЗДІК КОМАНДАНЫ АНЫҚТАЙЫҚ!</p>
+
   <div class="timer-box">
     <span>⏱</span>
     <div id="timer">02:00</div>
@@ -28,21 +30,27 @@
       <span class="team-dot"></span>
       <h2>ҚЫЗЫЛ КОМАНДА</h2>
     </div>
-    <p class="join-label">ҚОСЫЛУ ҮШІН СКАНЕРЛЕҢІЗ</p>
+
+    <div class="join-label">ҚОСЫЛУ ҮШІН СКАНЕРЛЕҢІЗ</div>
     <img id="qrRed" class="qr" alt="Қызыл команда QR">
+
     <div class="score" id="redScore">0</div>
     <div class="score-label">👏 ШАПАЛАҚ</div>
-    <div class="players" id="redPlayers">👤 Қатысушылар: 0</div>
+    <div class="players" id="redPlayers">Қатысушылар: 0</div>
   </section>
 
   <section class="center">
-    <div class="versus">VS</div>
-    <div id="gameMessage">ЖАРЫСҚА ДАЙЫНСЫЗ БА?</div>
-    <button id="start">▶ ОЙЫНДЫ БАСТАУ</button>
-    <div class="battle-text">🏆 ЖЕҢІС ҮШІН КҮРЕС!</div>
     <div class="live-indicator">
-      <span></span> LIVE
+      <span></span> LIVE SHOW
     </div>
+
+    <div class="versus">VS</div>
+
+    <div id="gameMessage">ЖАРЫСҚА ДАЙЫНСЫЗ БА?</div>
+
+    <button id="start">🏆 ОЙЫНДЫ БАСТАУ</button>
+
+    <div class="battle-text">🔥 ЖЕҢІС ҮШІН КҮРЕС!</div>
   </section>
 
   <section class="team blue">
@@ -50,134 +58,155 @@
       <span class="team-dot"></span>
       <h2>КӨК КОМАНДА</h2>
     </div>
-    <p class="join-label">ҚОСЫЛУ ҮШІН СКАНЕРЛЕҢІЗ</p>
+
+    <div class="join-label">ҚОСЫЛУ ҮШІН СКАНЕРЛЕҢІЗ</div>
     <img id="qrBlue" class="qr" alt="Көк команда QR">
+
     <div class="score" id="blueScore">0</div>
     <div class="score-label">👏 ШАПАЛАҚ</div>
-    <div class="players" id="bluePlayers">👤 Қатысушылар: 0</div>
+    <div class="players" id="bluePlayers">Қатысушылар: 0</div>
   </section>
 
 </main>
 
 <section class="progress-area">
   <div class="progress-track">
-    <div class="progress-red" id="redBar"></div>
-    <div class="progress-blue" id="blueBar"></div>
+    <div class="progress-red" id="redProgress"></div>
+    <div class="progress-blue" id="blueProgress"></div>
   </div>
+
   <div class="progress-labels">
     <span id="redPercent">50%</span>
     <span id="bluePercent">50%</span>
   </div>
 </section>
 
-<section id="results" class="results" hidden>
+<section class="results" id="results" hidden>
   <div class="result-crown">🏆</div>
   <h2>ОЙЫН АЯҚТАЛДЫ!</h2>
   <h3 id="winner"></h3>
   <div class="final-scores" id="finalScores"></div>
-  <h2 class="best-title">⭐ ЕҢ КӨП ШАПАЛАҚ СОҚҚАН ҚАТЫСУШЫ</h2>
-  <div id="bestPlayer" class="best-player"></div>
+  <h2 class="best-title">⭐ ҮЗДІК ҚАТЫСУШЫ</h2>
+  <div class="best-player" id="bestPlayer"></div>
 </section>
 
 <script src="/socket.io/socket.io.js"></script>
+
 <script>
 const socket = io();
 
 const $ = id => document.getElementById(id);
 
 fetch("/api/qr")
-  .then(r => r.json())
-  .then(q => {
-    $("qrRed").src = q.red;
-    $("qrBlue").src = q.blue;
+  .then(response => {
+    if (!response.ok) throw new Error("QR жүктелмеді");
+    return response.json();
   })
-  .catch(() => {
-    $("gameMessage").textContent = "QR КОДТАРДЫ ЖҮКТЕУ ҚАТЕСІ";
+  .then(data => {
+    $("qrRed").src = data.red;
+    $("qrBlue").src = data.blue;
+  })
+  .catch(error => {
+    console.error("QR қатесі:", error);
+    $("gameMessage").textContent = "QR-КОДТЫ ЖҮКТЕУ ҚАТЕСІ";
   });
 
-socket.on("game:update", data => {
-  const minutes = Math.floor(data.timeLeft / 60);
-  const seconds = data.timeLeft % 60;
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
 
-  $("timer").textContent =
-    String(minutes).padStart(2, "0") + ":" +
-    String(seconds).padStart(2, "0");
+  return String(minutes).padStart(2, "0") + ":" +
+         String(secs).padStart(2, "0");
+}
+
+socket.on("game:update", data => {
+  $("timer").textContent = formatTime(data.timeLeft);
 
   $("redScore").textContent = data.scores.red;
   $("blueScore").textContent = data.scores.blue;
 
-  const red = data.players.filter(p => p.team === "red");
-  const blue = data.players.filter(p => p.team === "blue");
+  const players = data.players || [];
+  const red = players.filter(p => p.team === "red");
+  const blue = players.filter(p => p.team === "blue");
 
-  $("redPlayers").textContent = "👤 Қатысушылар: " + red.length;
-  $("bluePlayers").textContent = "👤 Қатысушылар: " + blue.length;
+  $("redPlayers").textContent =
+    "Қатысушылар: " + red.length;
+
+  $("bluePlayers").textContent =
+    "Қатысушылар: " + blue.length;
 
   const total = data.scores.red + data.scores.blue;
-  const redPercent = total ? Math.round(data.scores.red / total * 100) : 50;
+
+  const redPercent = total
+    ? Math.round(data.scores.red / total * 100)
+    : 50;
+
   const bluePercent = 100 - redPercent;
 
-  $("redBar").style.width = redPercent + "%";
-  $("blueBar").style.width = bluePercent + "%";
+  $("redProgress").style.width = redPercent + "%";
+  $("blueProgress").style.width = bluePercent + "%";
+
   $("redPercent").textContent = redPercent + "%";
   $("bluePercent").textContent = bluePercent + "%";
 
   if (data.status === "waiting") {
     $("gameMessage").textContent = "ЖАРЫСҚА ДАЙЫНСЫЗ БА?";
     $("start").disabled = false;
-    $("start").textContent = "▶ ОЙЫНДЫ БАСТАУ";
+    $("start").textContent = "🏆 ОЙЫНДЫ БАСТАУ";
   }
 
   if (data.status === "running") {
     $("gameMessage").textContent = "ЖАРЫС БАСТАЛДЫ!";
     $("start").disabled = true;
-    $("start").textContent = "🔥 ЖАРЫС ЖҮРІП ЖАТЫР";
+    $("start").textContent = "🔥 ЖАРЫС ЖҮРУДЕ";
   }
 
   if (data.status === "finished") {
-    $("gameMessage").textContent = "МӘРЕГЕ ЖЕТТІК!";
+    $("gameMessage").textContent = "ЖАРЫС АЯҚТАЛДЫ!";
     $("start").disabled = false;
-    $("start").textContent = "↻ ҚАЙТА БАСТАУ";
+    $("start").textContent = "ҚАЙТА БАСТАУ";
 
     $("results").hidden = false;
 
     $("winner").textContent =
-      data.scores.red === data.scores.blue ? "ТЕҢ НӘТИЖЕ!" :
-      data.scores.red > data.scores.blue
-        ? "🔴 ЖЕҢІМПАЗ — ҚЫЗЫЛ КОМАНДА!"
-        : "🔵 ЖЕҢІМПАЗ — КӨК КОМАНДА!";
+      data.scores.red === data.scores.blue
+        ? "ТЕҢ НӘТИЖЕ!"
+        : data.scores.red > data.scores.blue
+          ? "🔴 ҚЫЗЫЛ КОМАНДА ЖЕҢІМПАЗ!"
+          : "🔵 КӨК КОМАНДА ЖЕҢІМПАЗ!";
 
     $("finalScores").textContent =
-      "🔴 Қызыл: " + data.scores.red +
-      "     |     🔵 Көк: " + data.scores.blue;
+      "Қызыл: " + data.scores.red +
+      " | Көк: " + data.scores.blue;
 
-    const bestScore = Math.max(0, ...data.players.map(p => p.score));
-    const bestPlayers = data.players.filter(p => p.score === bestScore && bestScore > 0);
+    const best = [...players].sort(
+      (a, b) => b.score - a.score
+    )[0];
 
-    $("bestPlayer").textContent = bestPlayers.length
-      ? bestPlayers.map(p =>
-          p.name + " — " + p.score + " шапалақ (" +
-          (p.team === "red" ? "Қызыл команда" : "Көк команда") + ")"
-        ).join(" | ")
+    $("bestPlayer").textContent = best
+      ? best.name + " — " + best.score + " шапалақ"
       : "Қатысушы жоқ";
   } else {
     $("results").hidden = true;
   }
 });
 
-$("start").onclick = () => {
+$("start").addEventListener("click", async () => {
   $("start").disabled = true;
-  fetch("/api/start", { method: "POST" })
-    .then(async response => {
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || "Ойынды бастау мүмкін болмады");
-      }
-    })
-    .catch(error => {
-      $("gameMessage").textContent = error.message;
-      $("start").disabled = false;
+
+  try {
+    const response = await fetch("/api/start", {
+      method: "POST"
     });
-};
+
+    if (!response.ok) {
+      throw new Error("Ойынды бастау мүмкін болмады");
+    }
+  } catch (error) {
+    $("gameMessage").textContent = error.message;
+    $("start").disabled = false;
+  }
+});
 </script>
 
 </body>
