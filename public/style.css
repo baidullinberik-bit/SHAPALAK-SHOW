@@ -451,6 +451,39 @@ body::before {
   color: var(--gold);
 }
 
+/* ҚАЙТА ОЙНАУ БАТЫРМАСЫ */
+
+#restart {
+  display: block;
+  width: min(420px, 90%);
+  margin: 30px auto 10px;
+  padding: 18px 20px;
+  border: 2px solid #ffe28a;
+  border-radius: 16px;
+  color: #291900;
+  background: linear-gradient(135deg, #fff08b, #ffb500);
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 0 25px #ffbd36aa;
+  transition: transform .2s, filter .2s;
+  animation: reveal .6s ease both;
+}
+
+#restart:hover:not(:disabled) {
+  transform: scale(1.05);
+  filter: brightness(1.2);
+}
+
+#restart:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+#restart[hidden] {
+  display: none !important;
+}
+
 /* АНИМАЦИЯЛАР */
 
 @keyframes pulse {
@@ -503,5 +536,10 @@ body::before {
 
   .results {
     padding: 22px 12px;
+  }
+
+  #restart {
+    width: 95%;
+    font-size: 18px;
   }
 }
