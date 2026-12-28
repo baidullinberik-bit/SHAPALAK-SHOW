@@ -17,7 +17,7 @@
 
     <div class="timer-box">
       <span>⏱</span>
-      <div id="timer">02:00</div>
+      <div id="timer">01:30</div>
     </div>
   </header>
 
@@ -54,7 +54,7 @@
         </button>
 
         <div class="battle-text">
-          2 МИНУТТЫҚ ҮЛКЕН БӘСЕКЕ!
+          1 МИНУТ 30 СЕКУНДТЫҚ ҮЛКЕН БӘСЕКЕ!
         </div>
       </div>
 
@@ -138,6 +138,11 @@
         <span id="finalBluePercent">🔵 50%</span>
       </div>
 
+      <!-- ҚАЙТА ОЙНАУ -->
+      <button id="restart" hidden>
+        🔄 ҚАЙТА ОЙНАУ
+      </button>
+
     </section>
   </main>
 
@@ -154,12 +159,16 @@
     async function loadQR() {
       try {
         const response = await fetch("/api/qr");
-        if (!response.ok) throw new Error("QR жүктелмеді");
+
+        if (!response.ok) {
+          throw new Error("QR жүктелмеді");
+        }
 
         const data = await response.json();
 
         $("qrRed").src = data.red;
         $("qrBlue").src = data.blue;
+
       } catch (error) {
         console.error("QR қатесі:", error);
       }
@@ -185,7 +194,8 @@
 
       $("redScore").textContent = red;
       $("blueScore").textContent = blue;
-      $("timer").textContent = formatTime(data.timeLeft || 0);
+
+      $("timer").textContent = formatTime(data.timeLeft ?? 90);
 
       const players = data.players || [];
       lastPlayers = players;
@@ -201,33 +211,53 @@
 
       // Ұпай жолағы
       const total = red + blue;
-      const redPercent = total === 0 ? 50 : red / total * 100;
+
+      const redPercent =
+        total === 0 ? 50 : red / total * 100;
+
       const bluePercent = 100 - redPercent;
 
       $("progressRed").style.width = redPercent + "%";
       $("progressBlue").style.width = bluePercent + "%";
 
-      // Ойын батырмасы мен хабарламасы
+      // Ойын күйі
       if (data.status === "running") {
+
         $("gameMessage").textContent = "🔥 ОЙЫН ЖҮРІП ЖАТЫР!";
+
         $("start").disabled = true;
         $("start").textContent = "ОЙЫН ЖҮРІП ЖАТЫР";
+
+        $("restart").hidden = true;
         $("results").hidden = true;
+
       } else if (data.status === "finished") {
+
         $("gameMessage").textContent = "🏆 ОЙЫН АЯҚТАЛДЫ!";
-        $("start").disabled = false;
-        $("start").textContent = "ҚАЙТА ОЙНАУ";
+
+        $("start").disabled = true;
+        $("restart").disabled = false;
+        $("restart").hidden = false;
+
+        $("results").hidden = false;
+
         showResults(red, blue, redPlayers, bluePlayers);
+
       } else {
+
         $("gameMessage").textContent = "ОЙЫНҒА ДАЙЫНСЫҢ БА?";
+
         $("start").disabled = false;
         $("start").textContent = "🏁 ОЙЫНДЫ БАСТАУ";
+
+        $("restart").hidden = true;
         $("results").hidden = true;
       }
     });
 
     // Нәтижені көрсету
     function showResults(red, blue, redPlayers, bluePlayers) {
+
       $("results").hidden = false;
 
       $("finalRed").textContent = red;
@@ -247,8 +277,12 @@
         $("winner").textContent = "🤝 ТЕҢ НӘТИЖЕ!";
       }
 
+      // Пайыздық көрсеткіш
       const total = red + blue;
-      const redPercent = total === 0 ? 50 : red / total * 100;
+
+      const redPercent =
+        total === 0 ? 50 : red / total * 100;
+
       const bluePercent = 100 - redPercent;
 
       $("finalRedProgress").style.width = redPercent + "%";
@@ -260,20 +294,26 @@
       $("finalBluePercent").textContent =
         "🔵 " + Math.round(bluePercent) + "%";
 
-      // Ең көп шапалақ соққан қатысушы
+      // Ең белсенді қатысушы
       const sorted = [...lastPlayers].sort(
         (a, b) => (b.score || 0) - (a.score || 0)
       );
 
       if (sorted.length > 0) {
+
         const best = sorted[0];
 
-        $("bestName").textContent = best.name || "Қатысушы";
+        $("bestName").textContent =
+          best.name || "Қатысушы";
+
         $("bestTeam").textContent =
           best.team === "red" ? "🔴 ҚЫЗЫЛ ТОП" : "🔵 КӨК ТОП";
+
         $("bestScore").textContent =
           (best.score || 0) + " шапалақ";
+
       } else {
+
         $("bestName").textContent = "Қатысушы жоқ";
         $("bestTeam").textContent = "—";
         $("bestScore").textContent = "0 шапалақ";
@@ -281,9 +321,10 @@
     }
 
     // Ойынды бастау
-    $("start").addEventListener("click", async () => {
+    async function startGame(button) {
       try {
-        $("start").disabled = true;
+
+        button.disabled = true;
 
         const response = await fetch("/api/start", {
           method: "POST"
@@ -292,13 +333,29 @@
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.error || "Ойынды бастау мүмкін болмады");
+          throw new Error(
+            result.error || "Ойынды бастау мүмкін болмады"
+          );
         }
+
       } catch (error) {
+
         alert(error.message);
-        $("start").disabled = false;
+
+        button.disabled = false;
       }
+    }
+
+    // Алғашқы бастау батырмасы
+    $("start").addEventListener("click", () => {
+      startGame($("start"));
     });
+
+    // ҚАЙТА ОЙНАУ батырмасы
+    $("restart").addEventListener("click", () => {
+      startGame($("restart"));
+    });
+
   </script>
 
 </body>
