@@ -16,7 +16,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 let game = {
   status: "waiting",
-  timeLeft: 120,
+  timeLeft: 90,
   teams: {
     red: { score: 0, players: {} },
     blue: { score: 0, players: {} }
@@ -188,7 +188,8 @@ app.post("/api/start", (req, res) => {
     }
   }
 
-  game.timeLeft = 120;
+  // Жаңа ойын уақыты: 90 секунд
+  game.timeLeft = 90;
   game.status = "running";
 
   broadcast();
